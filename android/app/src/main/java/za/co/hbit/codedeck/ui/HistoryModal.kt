@@ -75,33 +75,40 @@ fun HistoryModal(vm: MainViewModel, onClose: () -> Unit) {
             }
         },
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(
-                value = vm.historyQuery,
-                onValueChange = { vm.historyQuery = it },
-                modifier = Modifier.weight(1f),
-                label = { Text(stringResource(R.string.history_search)) },
-                singleLine = true,
-            )
-            FilterChip(
-                selected = vm.favouritesOnly,
-                onClick = { vm.favouritesOnly = !vm.favouritesOnly },
-                label = { Text(stringResource(R.string.history_favourites), maxLines = 1) },
-            )
-        }
-        TableHeader {
-            HeaderCell(stringResource(R.string.col_value), Modifier.weight(1f))
-            HeaderCell(stringResource(R.string.col_date), Modifier.width(80.dp))
-            HeaderCell("★", Modifier.width(40.dp))
-        }
-        if (shown.isEmpty()) {
-            EmptyNote(stringResource(if (all.isEmpty()) R.string.history_empty else R.string.history_no_match))
-        }
+        // The search box scrolls away with the rows, so a short landscape screen still shows a list.
         LazyColumn(Modifier.fillMaxWidth()) {
+            item(key = "search") {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedTextField(
+                        value = vm.historyQuery,
+                        onValueChange = { vm.historyQuery = it },
+                        modifier = Modifier.weight(1f),
+                        label = { Text(stringResource(R.string.history_search)) },
+                        singleLine = true,
+                    )
+                    FilterChip(
+                        selected = vm.favouritesOnly,
+                        onClick = { vm.favouritesOnly = !vm.favouritesOnly },
+                        label = { Text(stringResource(R.string.history_favourites), maxLines = 1) },
+                    )
+                }
+            }
+            stickyHeader(key = "header") {
+                TableHeader {
+                    HeaderCell(stringResource(R.string.col_value), Modifier.weight(1f))
+                    HeaderCell(stringResource(R.string.col_date), Modifier.width(80.dp))
+                    HeaderCell("★", Modifier.width(40.dp))
+                }
+            }
+            if (shown.isEmpty()) {
+                item(key = "empty") {
+                    EmptyNote(stringResource(if (all.isEmpty()) R.string.history_empty else R.string.history_no_match))
+                }
+            }
             items(shown, key = { it.id }) { entry ->
                 val item = entry.toItem()
                 val content = remember(entry.raw, entry.format) { parseContent(entry.raw, item.format) }

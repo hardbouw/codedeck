@@ -10,7 +10,8 @@ and landscape.
 ## What it does
 
 - **Scan**: QR, EAN-13/8, UPC-A/E, Code 128/39/93, ITF, Codabar, Data Matrix, PDF417 and Aztec, with
-  torch, tap to focus, pinch to zoom and light-on-dark codes.
+  torch, tap to focus and pinch to zoom. White-on-black QR codes are read; white-on-black barcodes
+  are not.
 - **Single** mode shows each code as it is found. **Batch** mode keeps a running list with counts,
   which survives the app being closed.
 - **Image**: pick a picture; every code in it is listed.
@@ -43,6 +44,10 @@ ML Kit's libraries ask for `INTERNET` and `ACCESS_NETWORK_STATE` to send usage f
 removes both, so the app can't open a network connection. Links, web search and the About section's
 buttons are handed to other apps. Android backup is off, because the history can hold Wi-Fi
 passwords.
+
+The manifest also leaves out Google's DataTransport uploader (two services and a receiver that ML Kit
+brings in). With no network access it kept failing to schedule its upload and logged a warning each
+time. Scanning does not need it.
 
 (`aapt` also lists `za.co.hbit.codedeck.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. AndroidX adds it:
 it is the app's own, private permission and gives it no access to anything.)

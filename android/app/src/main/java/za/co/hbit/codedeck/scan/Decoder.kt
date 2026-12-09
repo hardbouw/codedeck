@@ -5,10 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
 import android.graphics.ImageDecoder
-import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
 import com.google.android.gms.tasks.Tasks
@@ -66,17 +63,13 @@ object Decoder {
             Detected(formats[code.format] ?: CodeFormat.UNKNOWN, value, distance)
         }
 
-    /**
-     * All codes in a picture the user chose. ML Kit only reads dark-on-light codes, so the
-     * picture is read a second time with its colours inverted.
-     */
+    /** All codes in a picture the user chose. */
     fun scanPicture(context: Context, uri: Uri): List<Detected> {
         val bitmap = onWhite(load(context, uri))
         val scanner = scanner()
         try {
-            val normal = scan(scanner, InputImage.fromBitmap(bitmap, 0), bitmap.width, bitmap.height)
-            val inverted = scan(scanner, InputImage.fromBitmap(invert(bitmap), 0), bitmap.width, bitmap.height)
-            return (normal + inverted).distinctBy { it.key }
+            return scan(scanner, InputImage.fromBitmap(bitmap, 0), bitmap.width, bitmap.height)
+                .distinctBy { it.key }
         } finally {
             scanner.close()
         }
@@ -106,29 +99,11 @@ object Decoder {
     }
 
     /** A transparent background would otherwise read as black behind a black code. */
-    private fun onWhite(source: Bitmap): Bitmap = draw(source, null)
-
-    private fun invert(source: Bitmap): Bitmap = draw(
-        source,
-        Paint().apply {
-            colorFilter = ColorMatrixColorFilter(
-                ColorMatrix(
-                    floatArrayOf(
-                        -1f, 0f, 0f, 0f, 255f,
-                        0f, -1f, 0f, 0f, 255f,
-                        0f, 0f, -1f, 0f, 255f,
-                        0f, 0f, 0f, 1f, 0f,
-                    ),
-                ),
-            )
-        },
-    )
-
-    private fun draw(source: Bitmap, paint: Paint?): Bitmap {
+    private fun onWhite(source: Bitmap): Bitmap {
         val result = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
         Canvas(result).apply {
             drawColor(Color.WHITE)
-            drawBitmap(source, 0f, 0f, paint)
+            drawBitmap(source, 0f, 0f, null)
         }
         return result
     }

@@ -694,7 +694,7 @@ private val changelog = listOf(
         "1.0", "December 2026", "Hardus Bouwer",
         listOf(
             "Scans QR codes and barcodes live with the camera, with torch, tap to focus and pinch to zoom",
-            "Reads light-on-dark codes too, and finds every code in a picture you choose",
+            "Reads white-on-black QR codes too, and finds every code in a picture you choose",
             "Shows exactly what a code holds before anything opens, and warns about look-alike website names",
             "Links, Wi-Fi networks, contacts, phone numbers, messages, places and product codes each get their own actions",
             "Batch mode counts what you scan and saves it as a CSV file",
@@ -763,7 +763,7 @@ private val libraries = listOf(
     Library("CameraX", "Google (AndroidX)", "1.6.2"),
     Library("AndroidX Room and SQLite", "Google (AndroidX)", "2.8.5"),
     Library("AndroidX DataStore", "Google (AndroidX)", "1.3.0"),
-    Library("AndroidX SavedState, Emoji2, Window, Media3 and other AndroidX support libraries", "Google (AndroidX)", "BOM 2026.09.00"),
+    Library("AndroidX SavedState, Emoji2, Window, Media3 and other AndroidX support libraries", "Google (AndroidX)", ""),
     Library("Material icons (button icons)", "Google", ""),
     Library("ZXing core (makes the codes)", "ZXing authors", "3.5.4"),
     Library("Android DataTransport and Firebase components (used by ML Kit)", "Google", ""),

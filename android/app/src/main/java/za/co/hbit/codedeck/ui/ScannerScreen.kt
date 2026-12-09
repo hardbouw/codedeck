@@ -23,13 +23,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -58,6 +64,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -153,6 +160,11 @@ fun ScannerScreen(vm: MainViewModel, onPickPicture: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
+                // Keeps the clock and battery readable over a bright picture.
+                Box(
+                    Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
+                        .background(Brush.verticalGradient(listOf(Scrim, Color.Transparent))),
+                )
             }
 
             val middle: @Composable ColumnScope.() -> Unit = {
@@ -201,15 +213,17 @@ fun ScannerScreen(vm: MainViewModel, onPickPicture: () -> Unit) {
                 }
             }
 
+            // The control panels run under the system bars, so the camera never shows around them.
             if (landscape) {
-                Row(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                Row(Modifier.fillMaxSize()) {
+                    Column(Modifier.weight(1f).fillMaxHeight().insets(WindowInsetsSides.Vertical + WindowInsetsSides.Start)) {
                         topBar()
                         middle()
                         if (vm.batchMode) BatchPanel(vm)
                     }
                     Column(
-                        Modifier.width(208.dp).fillMaxHeight().background(Scrim)
+                        Modifier.fillMaxHeight().background(Scrim)
+                            .insets(WindowInsetsSides.Vertical + WindowInsetsSides.End).width(208.dp)
                             .verticalScroll(rememberScrollState()).padding(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
                     ) {
@@ -225,12 +239,12 @@ fun ScannerScreen(vm: MainViewModel, onPickPicture: () -> Unit) {
                     }
                 }
             } else {
-                Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Column(Modifier.fillMaxSize().insets(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)) {
                     topBar()
                     middle()
                     if (vm.batchMode) BatchPanel(vm)
                     Column(
-                        Modifier.fillMaxWidth().background(Scrim).padding(8.dp),
+                        Modifier.fillMaxWidth().background(Scrim).insets(WindowInsetsSides.Bottom).padding(8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -247,6 +261,10 @@ fun ScannerScreen(vm: MainViewModel, onPickPicture: () -> Unit) {
         }
     }
 }
+
+/** Keeps clear of the system bars and the camera cutout on the given sides. */
+@Composable
+private fun Modifier.insets(sides: WindowInsetsSides) = windowInsetsPadding(WindowInsets.safeDrawing.only(sides))
 
 @Composable
 private fun Hint(text: String) {
