@@ -14,8 +14,12 @@ Kotlin, Jetpack Compose, Material 3, single activity, Room (KSP), DataStore.
 - Install with **adb only**: `adb install -r --user current`. Never uninstall to update (wipes history).
 - No `INTERNET` permission, no analytics, no ads. Check with `aapt dump permissions` on the release APK.
 - UI text goes in `res/values/` and `res/values-af/` (both complete). The shared About code is the exception.
-- `about/` is shared with Hardus's other apps: only edit `AboutConfig`, the changelog, the libraries
-  list and `AboutPalette`. The master copy is `Disk Space App/About Section Export` (read-only here).
+- The About page comes from the shared AboutKit project (`../AboutKit`, its own repo), built in as the
+  `:about` module. This app only fills in `about/AppAbout.kt` (name, glyph, support line, changelog,
+  libraries) and describes itself to the other apps in `about-app.json` + `about-icon.png` at the
+  repo root. The page takes its colours from the app's MaterialTheme. To change anything else on
+  the About page (wording, contact details, layout), work in `../AboutKit` (see its CLAUDE.md);
+  never copy its code into this app.
 - `parse/` stays pure Kotlin (no Android imports) so it is unit tested on the JVM.
 - `proguard-rules.pro` keeps ML Kit's component registrars. Without it the release build crashes the
   moment the camera starts (debug builds are fine), so always test the release APK.
@@ -45,5 +49,5 @@ The signed APK is copied to `releases/android/CodeDeck <version>.apk` and commit
 - [ ] New `Release` at the top of the changelog, with the credit line (who asked for or reported it)
       and plain-language bullets.
 - [ ] Libraries list still matches the release build.
-- [ ] Other-apps list matches the other apps (new app added, descriptions current).
+- [ ] `about-app.json` still describes this app (it's shown in all the other apps).
 - [ ] APK named `CodeDeck <version>.apk`.

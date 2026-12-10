@@ -14,6 +14,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -23,8 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import za.co.hbit.codedeck.R
-import za.co.hbit.codedeck.about.AboutPalette
-import za.co.hbit.codedeck.about.AboutScreen
+import za.co.hbit.about.AboutScreen
+import za.co.hbit.codedeck.about.AppAbout
 
 /** The full-screen popup that holds the About section shared by all of Hardus's apps. */
 @Composable
@@ -34,29 +39,36 @@ fun AboutModal(onClose: () -> Unit) {
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        LightSystemBarIcons()
-        // The About section is designed on a dark page, its own popups included.
-        CodeDeckTheme(dark = true) {
-            Column(
-                Modifier.fillMaxSize().background(AboutPalette.background).safeDrawingPadding(),
+        // The About page follows the app's theme, so the status bar icons follow it too.
+        val colors = MaterialTheme.colorScheme
+        val light = colors.background.luminance() > 0.5f
+        val view = LocalView.current
+        SideEffect {
+            val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = light
+                isAppearanceLightNavigationBars = light
+            }
+        }
+        Column(
+            Modifier.fillMaxSize().background(colors.background).safeDrawingPadding(),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(R.string.about),
-                        Modifier.weight(1f),
-                        color = AboutPalette.text,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    IconButton(onClick = onClose) {
-                        Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close), tint = AboutPalette.text)
-                    }
+                Text(
+                    stringResource(R.string.about),
+                    Modifier.weight(1f),
+                    color = colors.onBackground,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                IconButton(onClick = onClose) {
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close), tint = colors.onBackground)
                 }
-                Box(Modifier.weight(1f)) {
-                    AboutScreen(onMessage = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() })
-                }
+            }
+            Box(Modifier.weight(1f)) {
+                AboutScreen(AppAbout, onMessage = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() })
             }
         }
     }
