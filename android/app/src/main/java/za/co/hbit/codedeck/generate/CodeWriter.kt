@@ -9,7 +9,7 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.google.zxing.qrcode.encoder.Encoder
 import za.co.hbit.codedeck.parse.Ean
 
-enum class GenerateError { EMPTY, NOT_ASCII, TOO_LONG, EAN_DIGITS, EAN_CHECK }
+enum class GenerateError { EMPTY, NOT_ASCII, TOO_LONG, EAN_DIGITS, EAN_CHECK, WIFI_PASSWORD }
 
 class GenerateException(val error: GenerateError) : Exception(error.name)
 

@@ -22,10 +22,15 @@ import za.co.hbit.codedeck.R
 import za.co.hbit.codedeck.parse.Content
 import za.co.hbit.codedeck.parse.WifiSecurity
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Everything that leaves the app. Each call is guarded: no app to take it means a message. */
 class AppActions(
     private val context: Context,
+    private val scope: CoroutineScope,
     private val addWifi: (Intent) -> Unit,
     private val createCsv: (String) -> Unit,
     private val askToSavePictures: () -> Unit,
@@ -141,7 +146,13 @@ class AppActions(
             if (wifi.hidden) builder.setIsHiddenSsid(true)
             val intent = Intent(Settings.ACTION_WIFI_ADD_NETWORKS)
                 .putParcelableArrayListExtra(Settings.EXTRA_WIFI_NETWORK_LIST, arrayListOf(builder.build()))
-            addWifi(intent)
+            try {
+                addWifi(intent)
+            } catch (_: Exception) {
+                // No "save network" screen on this phone: the user adds it by hand.
+                if (wifi.password.isNotEmpty()) copy(wifi.password, sensitive = true)
+                wifiSettings()
+            }
         } catch (_: Exception) {
             // The builder refuses passwords of the wrong length or with non-ASCII characters.
             toast(R.string.wifi_invalid)
@@ -163,16 +174,22 @@ class AppActions(
     }
 
     private fun shareFile(name: String, type: String, write: (File) -> Unit) {
-        try {
-            val folder = File(context.cacheDir, "shared").apply { mkdirs() }
-            val file = File(folder, name).also(write)
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+        scope.launch {
+            val uri = withContext(Dispatchers.IO) {
+                runCatching {
+                    val folder = File(context.cacheDir, "shared").apply { mkdirs() }
+                    val file = File(folder, name).also(write)
+                    FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+                }.getOrNull()
+            }
+            if (uri == null) {
+                toast(R.string.save_failed)
+                return@launch
+            }
             val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             send.clipData = ClipData.newRawUri(name, uri)
             start(Intent.createChooser(send, null))
-        } catch (_: Exception) {
-            toast(R.string.save_failed)
         }
     }
 

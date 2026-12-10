@@ -18,13 +18,14 @@ fun Symbol.toBitmap(): Bitmap {
     val s = scale
     val black = Paint().apply { color = Color.BLACK; isAntiAlias = false }
     if (!isLinear) {
-        val bitmap = Bitmap.createBitmap(width * s, height * s, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.drawColor(Color.WHITE)
-        for (y in 0 until height) for (x in 0 until width) {
-            if (isDark(x, y)) canvas.drawRect(x * s * 1f, y * s * 1f, (x + 1) * s * 1f, (y + 1) * s * 1f, black)
+        val w = width * s
+        val pixels = IntArray(w * height * s)
+        val row = IntArray(w)
+        for (y in 0 until height) {
+            for (x in 0 until width) row.fill(if (isDark(x, y)) Color.BLACK else Color.WHITE, x * s, (x + 1) * s)
+            for (line in 0 until s) row.copyInto(pixels, (y * s + line) * w)
         }
-        return bitmap
+        return Bitmap.createBitmap(pixels, w, height * s, Bitmap.Config.ARGB_8888)
     }
     val imageWidth = width * s
     val margin = imageWidth / 20

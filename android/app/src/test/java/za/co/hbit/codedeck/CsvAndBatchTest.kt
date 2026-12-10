@@ -130,4 +130,14 @@ class CsvAndBatchTest {
         assertFalse(isRepeat("QR", "x", 1000, "CODE_128", "x", 1100))
         assertFalse(isRepeat(null, null, 0, "QR", "x", 1100))
     }
+
+    @Test fun everyMonthHasThreeLetters() {
+        val zone = java.time.ZoneId.of("Africa/Johannesburg")
+        val months = (1..12).map { m ->
+            val millis = java.time.ZonedDateTime.of(2026, m, 9, 12, 0, 0, 0, zone).toInstant().toEpochMilli()
+            Dates.date(millis, zone)
+        }
+        assertEquals("09 Sep 2026", months[8])
+        assertEquals(listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), months.map { it.substring(3, 6) })
+    }
 }

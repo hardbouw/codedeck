@@ -88,6 +88,11 @@ object Chars {
 fun maskWifiPassword(raw: String): String {
     val start = raw.indexOf(':') + 1
     return raw.substring(0, start) + Chars.splitEscaped(raw.substring(start), ';').joinToString(";") {
-        if (it.trimStart().startsWith("P:", ignoreCase = true) && it.trimStart().length > 2) "P:••••••••" else it
+        val parts = Chars.splitEscaped(it, ':', limit = 2)
+        if (parts.size == 2 && parts[0].trim().equals("P", ignoreCase = true) && parts[1].isNotEmpty()) {
+            parts[0] + ":••••••••"
+        } else {
+            it
+        }
     }
 }

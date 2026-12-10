@@ -144,6 +144,7 @@ fun GenerateModal(vm: MainViewModel, onClose: () -> Unit) {
                     GenerateError.NOT_ASCII -> stringResource(R.string.gen_err_ascii)
                     GenerateError.TOO_LONG -> stringResource(R.string.gen_err_long)
                     GenerateError.EAN_DIGITS -> stringResource(R.string.gen_err_ean_digits)
+                    GenerateError.WIFI_PASSWORD -> stringResource(R.string.gen_err_wifi_password)
                     GenerateError.EAN_CHECK -> stringResource(
                         R.string.gen_err_ean_check,
                         Ean.checkDigit(form.ean.filter { it in '0'..'9' }.take(12)).toString(),

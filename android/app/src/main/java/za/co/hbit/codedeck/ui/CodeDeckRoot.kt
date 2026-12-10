@@ -13,10 +13,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import za.co.hbit.codedeck.R
 import za.co.hbit.codedeck.generate.savePng
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The scanner, with the open popups stacked over it. */
 @Composable
@@ -42,12 +46,18 @@ fun CodeDeckRoot(vm: MainViewModel) {
         )
     }
 
+    val scope = rememberCoroutineScope()
+
     fun savePending() {
         val (bitmap, item) = vm.pendingPng ?: return
         vm.pendingPng = null
-        val saved = runCatching { savePng(context, bitmap, fileName("code", "png")) }.isSuccess
-        if (saved) vm.recordGenerated(item)
-        vm.message(if (saved) R.string.saved_picture else R.string.save_failed)
+        scope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching { savePng(context, bitmap, fileName("code", "png")) }.isSuccess
+            }
+            if (saved) vm.recordGenerated(item)
+            vm.message(if (saved) R.string.saved_picture else R.string.save_failed)
+        }
     }
 
     val storage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -57,6 +67,7 @@ fun CodeDeckRoot(vm: MainViewModel) {
     val actions = remember(context) {
         AppActions(
             context = context,
+            scope = scope,
             addWifi = { addWifi.launch(it) },
             createCsv = { createCsv.launch(it) },
             askToSavePictures = {

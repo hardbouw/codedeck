@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.os.VibrationEffect
+import android.provider.DocumentsContract
 import android.os.Vibrator
 import android.util.Log
 import androidx.annotation.StringRes
@@ -283,7 +284,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun writeCsv(uri: Uri?) {
         val csv = pendingCsv
         pendingCsv = null
-        if (uri == null || csv == null) return
+        if (uri == null) return
+        if (csv == null) {
+            viewModelScope.launch(Dispatchers.IO) {
+                runCatching { DocumentsContract.deleteDocument(getApplication<Application>().contentResolver, uri) }
+            }
+            message(R.string.save_failed)
+            return
+        }
         viewModelScope.launch {
             val ok = runCatching {
                 withContext(Dispatchers.IO) {

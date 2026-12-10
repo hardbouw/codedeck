@@ -62,7 +62,6 @@
     <string name="field_coordinates">Coordinates</string>
     <string name="field_place">Place</string>
     <string name="field_code">Code</string>
-    <string name="field_scanned">Scanned</string>
     <string name="field_source">Source</string>
     <string name="field_text">Text</string>
     <string name="source_camera">Camera</string>
@@ -132,6 +131,7 @@
     <string name="gen_err_long">That is too long for this kind of code.</string>
     <string name="gen_err_ean_digits">Type 12 or 13 digits.</string>
     <string name="gen_err_ean_check">The check digit is wrong: the last digit should be %1$s.</string>
+    <string name="gen_err_wifi_password">Phones won’t accept this password: WPA and WPA3 need 8 to 63 characters, WEP needs 5 or 13 (or 10 or 26 hex digits).</string>
     <string name="settings_title">Settings</string>
     <string name="set_beep">Beep on scan</string>
     <string name="set_vibrate">Vibrate on scan</string>

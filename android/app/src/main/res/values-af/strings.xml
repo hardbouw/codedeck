@@ -61,7 +61,6 @@
     <string name="field_coordinates">Koördinate</string>
     <string name="field_place">Plek</string>
     <string name="field_code">Kode</string>
-    <string name="field_scanned">Geskandeer</string>
     <string name="field_source">Bron</string>
     <string name="field_text">Teks</string>
     <string name="source_camera">Kamera</string>
@@ -131,6 +130,7 @@
     <string name="gen_err_long">Dit is te lank vir hierdie soort kode.</string>
     <string name="gen_err_ean_digits">Tik 12 of 13 syfers.</string>
     <string name="gen_err_ean_check">Die kontrolesyfer is verkeerd: die laaste syfer moet %1$s wees.</string>
+    <string name="gen_err_wifi_password">Fone sal nie hierdie wagwoord aanvaar nie: WPA en WPA3 benodig 8 tot 63 karakters, WEP benodig 5 of 13 (of 10 of 26 heksadesimale syfers).</string>
     <string name="settings_title">Instellings</string>
     <string name="set_beep">Piep by skandering</string>
     <string name="set_vibrate">Vibreer by skandering</string>

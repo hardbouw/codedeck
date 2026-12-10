@@ -170,7 +170,8 @@ private fun ContentFields(content: Content, revealed: Boolean, onReveal: () -> U
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            if (content.international) {
+            // Both forms, unless the name could not be decoded and they are the same.
+            if (content.international && content.unicodeHost != content.asciiHost) {
                 Field(stringResource(R.string.field_shown_as), content.unicodeHost, mono = true)
                 Field(stringResource(R.string.field_punycode), content.asciiHost, mono = true)
             }

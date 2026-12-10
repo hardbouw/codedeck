@@ -92,8 +92,6 @@ class ContentParserTest {
         val other = parsed<Content.OtherUri>("market://details?id=x")
         assertEquals("market", other.scheme)
         assertEquals(ContentType.URI, other.type)
-        assertEquals("javascript", parsed<Content.OtherUri>("javascript:alert(1)").scheme)
-        parsed<Content.OtherUri>("intent://scan/#Intent;scheme=zxing;end")
         parsed<Content.OtherUri>("ftp://example.com/file")
     }
 
@@ -216,5 +214,39 @@ class ContentParserTest {
         // The same digits in a QR code are just text.
         assertEquals(ContentType.TEXT, qr("9780306406157").type)
         assertEquals(ContentType.TEXT, parseContent("ABC-123", CodeFormat.CODE_128).type)
+    }
+
+    @Test fun brokenPunycodeIsNotACrash() {
+        // The decoder's sum used to wrap round to a negative code point and throw.
+        for (label in listOf("h316146o", "99999999999a", "zzzzzzzzzzzzz", "-", "a-")) {
+            Punycode.decode(label)
+            qr("http://xn--$label/")
+        }
+        val url = parsed<Content.Url>("http://xn--h316146o/")
+        assertEquals("xn--h316146o", url.unicodeHost)
+    }
+
+    @Test fun punycodeThatDecodesToPlainAsciiIsNotShownDecoded() {
+        val url = parsed<Content.Url>("https://xn--google-.com/")
+        assertEquals("xn--google-.com", url.unicodeHost)
+        assertTrue(url.international)
+    }
+
+    @Test fun realPunycodeIsStillDecoded() {
+        assertEquals("аррӏе.com", Punycode.hostToUnicode("xn--80ak6aa92e.com"))
+    }
+
+    @Test fun wifiPasswordIsMaskedHoweverItIsSpaced() {
+        for (raw in listOf("WIFI:S:Home;P :hunter22;;", "WIFI:S:Home; p:hunter22;;", "WIFI:P:hunter22;S:Home;;")) {
+            val masked = za.co.hbit.codedeck.parse.maskWifiPassword(raw)
+            assertFalse(masked, masked.contains("hunter22"))
+        }
+    }
+
+    @Test fun schemesThatRunCodeAreJustText() {
+        for (raw in listOf("javascript:alert(1)", "JavaScript:alert(1)", "data:text/html,hi", "file:///sdcard/x", "intent://x#Intent;end")) {
+            assertEquals(raw, ContentType.TEXT, qr(raw).type)
+        }
+        assertEquals(ContentType.URI, qr("ftp://files.example.com/a.txt").type)
     }
 }

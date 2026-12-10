@@ -27,6 +27,17 @@ data class GenerateForm(
 /** A made code and the value a scanner will read from it. */
 class Generated(val symbol: Symbol, val value: String, val format: CodeFormat)
 
+/** What phones accept: WPA and WPA3 take 8–63 characters or 64 hex digits; WEP 5 or 13, or 10 or 26 hex. */
+fun wifiPasswordWorks(security: WifiSecurity, password: String): Boolean {
+    val hex = password.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+    val ascii = password.all { it.code in 32..126 }
+    return when (security) {
+        WifiSecurity.OPEN -> true
+        WifiSecurity.WEP -> (ascii && password.length in setOf(5, 13)) || (hex && password.length in setOf(10, 26))
+        else -> (ascii && password.length in 8..63) || (hex && password.length == 64)
+    }
+}
+
 /** Throws [GenerateException] when the form can't be turned into a code. */
 fun generate(form: GenerateForm): Generated {
     fun empty(): Nothing = throw GenerateException(GenerateError.EMPTY)
@@ -40,6 +51,10 @@ fun generate(form: GenerateForm): Generated {
         }
         GenerateKind.WIFI -> {
             if (form.ssid.isEmpty()) empty()
+            if (form.security != WifiSecurity.OPEN) {
+                if (form.password.isEmpty()) empty()
+                if (!wifiPasswordWorks(form.security, form.password)) throw GenerateException(GenerateError.WIFI_PASSWORD)
+            }
             qr(Writers.wifi(form.ssid, form.password, form.security, form.hidden))
         }
         GenerateKind.CONTACT -> {

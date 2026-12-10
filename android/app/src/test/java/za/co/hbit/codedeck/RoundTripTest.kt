@@ -116,4 +116,20 @@ class RoundTripTest {
         assertEquals("Acme; Ltd", contact.organisation)
         assertEquals(listOf("https://example.com"), contact.urls)
     }
+
+    @Test fun wifiPasswordsPhonesWouldRefuse() {
+        val base = za.co.hbit.codedeck.generate.GenerateForm(kind = za.co.hbit.codedeck.generate.GenerateKind.WIFI, ssid = "Home")
+        fun err(security: WifiSecurity, password: String) =
+            runCatching { za.co.hbit.codedeck.generate.generate(base.copy(security = security, password = password)) }
+                .exceptionOrNull()?.let { (it as GenerateException).error }
+        assertEquals(GenerateError.WIFI_PASSWORD, err(WifiSecurity.WPA, "short"))
+        assertEquals(GenerateError.WIFI_PASSWORD, err(WifiSecurity.SAE, "x".repeat(64)))
+        assertEquals(GenerateError.WIFI_PASSWORD, err(WifiSecurity.WEP, "abcdef"))
+        assertEquals(GenerateError.EMPTY, err(WifiSecurity.WPA, ""))
+        assertEquals(null, err(WifiSecurity.WPA, "eight888"))
+        assertEquals(null, err(WifiSecurity.WPA, "a".repeat(64).replace('a', 'f')))
+        assertEquals(null, err(WifiSecurity.WEP, "abcde"))
+        assertEquals(null, err(WifiSecurity.WEP, "0123456789"))
+        assertEquals(null, err(WifiSecurity.OPEN, ""))
+    }
 }

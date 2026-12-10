@@ -22,8 +22,17 @@ object Punycode {
         if (mapped.all { it.code < 128 }) mapped else "xn--" + encode(mapped)
     }
 
+    /**
+     * A label is only shown decoded when it is real punycode: it must decode to something
+     * non-ASCII that encodes back to the same label. `xn--google-` would otherwise read "google".
+     */
     fun hostToUnicode(host: String): String = host.split('.').joinToString(".") { label ->
-        if (label.startsWith("xn--", ignoreCase = true)) decode(label.substring(4)) ?: label else label
+        if (!label.startsWith("xn--", ignoreCase = true)) return@joinToString label
+        val code = label.substring(4)
+        val decoded = decode(code)
+        val valid = decoded != null && decoded.any { it.code >= 128 } &&
+            runCatching { encode(decoded) }.getOrNull().equals(code, ignoreCase = true)
+        if (valid) decoded!! else label
     }
 
     private fun adapt(delta: Int, points: Int, first: Boolean): Int {
@@ -78,7 +87,13 @@ object Punycode {
     }
 
     /** Null when [text] is not valid punycode. */
-    fun decode(text: String): String? {
+    fun decode(text: String): String? = try {
+        decodeOrThrow(text)
+    } catch (_: RuntimeException) {
+        null
+    }
+
+    private fun decodeOrThrow(text: String): String? {
         val output = mutableListOf<Int>()
         val dash = text.lastIndexOf('-')
         if (dash > 0) text.substring(0, dash).forEach { if (it.code >= 128) return null else output.add(it.code) }
@@ -108,9 +123,11 @@ object Punycode {
                 k += BASE
             }
             bias = adapt(i - oldI, output.size + 1, oldI == 0)
-            n += i / (output.size + 1)
+            val step = i / (output.size + 1)
+            if (step > 0x10FFFF - n) return null
+            n += step
             i %= output.size + 1
-            if (n > 0x10FFFF) return null
+            if (n in 0xD800..0xDFFF) return null
             output.add(i++, n)
         }
         return String(output.toIntArray(), 0, output.size)

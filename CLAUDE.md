@@ -17,6 +17,10 @@ Kotlin, Jetpack Compose, Material 3, single activity, Room (KSP), DataStore.
 - `about/` is shared with Hardus's other apps: only edit `AboutConfig`, the changelog, the libraries
   list and `AboutPalette`. The master copy is `Disk Space App/About Section Export` (read-only here).
 - `parse/` stays pure Kotlin (no Android imports) so it is unit tested on the JVM.
+- `proguard-rules.pro` keeps ML Kit's component registrars. Without it the release build crashes the
+  moment the camera starts (debug builds are fine), so always test the release APK.
+- The manifest also removes ML Kit's DataTransport services and receiver: without network access they
+  only fail and log. Recheck the merged manifest after upgrading ML Kit.
 
 ## Build
 

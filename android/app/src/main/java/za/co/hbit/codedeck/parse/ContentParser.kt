@@ -9,7 +9,13 @@ import za.co.hbit.codedeck.parse.Chars.visible
  * Works out what a scanned value is. Used for new scans and for history items alike, so both
  * get the same actions. Anything not recognised is plain text.
  */
-fun parseContent(raw: String, format: CodeFormat): Content {
+fun parseContent(raw: String, format: CodeFormat): Content = try {
+    parseOrThrow(raw, format)
+} catch (_: RuntimeException) {
+    Content.Text(raw)
+}
+
+private fun parseOrThrow(raw: String, format: CodeFormat): Content {
     val text = raw.trim { it <= ' ' }
     if (format.isProduct && text.isNotEmpty() && text.all { it in '0'..'9' }) {
         val isbn = format == CodeFormat.EAN_13 && text.length == 13 && (text.startsWith("978") || text.startsWith("979"))
@@ -41,6 +47,8 @@ private fun parseOtherUri(text: String): Content.OtherUri? {
     // A broken http link must not slip through here and look like something else.
     // Nor are broken Wi-Fi, contact or message codes links.
     if (scheme in setOf("http", "https", "wifi", "mecard", "matmsg")) return null
+    // Schemes that run code or reach files are never offered to other apps: they stay plain text.
+    if (scheme in setOf("javascript", "vbscript", "data", "file", "content", "intent", "android-app")) return null
     return Content.OtherUri(text, scheme)
 }
 
