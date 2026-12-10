@@ -83,6 +83,7 @@ import za.co.hbit.codedeck.parse.parseContent
 import za.co.hbit.codedeck.scan.Batch
 import za.co.hbit.codedeck.scan.CodeAnalyzer
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicReference
 
 private val Scrim = Color(0xB3000000)
 
@@ -112,11 +113,33 @@ fun ScannerScreen(vm: MainViewModel, onPickPicture: () -> Unit) {
     var hasFlash by remember { mutableStateOf(false) }
     var torch by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var autoZoomed by remember { mutableStateOf(false) }
+
+    // A zoom ML Kit asked for is for that one code: undo it once the code has been read.
+    val idle = vm.modals.isEmpty()
+    LaunchedEffect(idle) {
+        if (!idle && autoZoomed) {
+            controller.setZoomRatio(1f)
+            autoZoomed = false
+        }
+    }
 
     DisposableEffect(owner, granted) {
         if (!granted) return@DisposableEffect onDispose {}
         val executor = Executors.newSingleThreadExecutor()
-        val analyzer = CodeAnalyzer(isActive = { vm.scanning }, onFrame = vm::onFrame)
+        // The controller may only be used on the main thread, so the camera thread reads this.
+        val maxZoom = AtomicReference(1f)
+        val analyzer = CodeAnalyzer(
+            isActive = { vm.scanning },
+            onFrame = vm::onFrame,
+            maxZoom = maxZoom::get,
+            onZoom = { ratio ->
+                if (vm.scanning) {
+                    controller.setZoomRatio(ratio)
+                    autoZoomed = true
+                }
+            },
+        )
         controller.setEnabledUseCases(CameraController.IMAGE_ANALYSIS)
         controller.imageAnalysisBackpressureStrategy = ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
         controller.imageAnalysisResolutionSelector = ResolutionSelector.Builder()
@@ -127,7 +150,10 @@ fun ScannerScreen(vm: MainViewModel, onPickPicture: () -> Unit) {
             .build()
         controller.setImageAnalysisAnalyzer(executor, analyzer)
         controller.torchState.observe(owner) { torch = it == TorchState.ON }
-        controller.zoomState.observe(owner) { hasFlash = controller.cameraInfo?.hasFlashUnit() == true }
+        controller.zoomState.observe(owner) {
+            hasFlash = controller.cameraInfo?.hasFlashUnit() == true
+            maxZoom.set(it.maxZoomRatio)
+        }
         controller.bindToLifecycle(owner)
         controller.initializationFuture.addListener({
             failed = runCatching {

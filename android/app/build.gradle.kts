@@ -34,7 +34,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = codedeckVersionCode
-        versionName = "1.0"
+        versionName = "1.1"
         // Phones only: leaves the x86 copies of ML Kit and CameraX out of the APK.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -109,6 +109,8 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.6.2")
     implementation("androidx.camera:camera-view:1.6.2")
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
+    // Second reader for codes ML Kit misses (see scan/Decoder.kt).
+    implementation("io.github.zxing-cpp:android:3.2.1")
     implementation("com.google.zxing:core:3.5.4")
 
     implementation("androidx.room:room-runtime:2.8.5")

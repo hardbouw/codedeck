@@ -692,6 +692,14 @@ private data class Release(
  */
 private val changelog = listOf(
     Release(
+        "1.1", "December 2026", "Reported by Hardus Bouwer",
+        listOf(
+            "A second code reader takes over when the first finds nothing, so worn or badly printed codes, like the QR code on a Pick n Pay asap! parcel label, now scan",
+            "Zooms in by itself when a code is too small or far away to read",
+            "Choosing a picture uses both readers too",
+        ),
+    ),
+    Release(
         "1.0", "December 2026", "Hardus Bouwer",
         listOf(
             "Scans QR codes and barcodes live with the camera, with torch, tap to focus and pinch to zoom",
@@ -767,6 +775,7 @@ private val libraries = listOf(
     Library("AndroidX SavedState, Emoji2, Window, Media3 and other AndroidX support libraries", "Google (AndroidX)", ""),
     Library("Material icons (button icons)", "Google", ""),
     Library("ZXing core (makes the codes)", "ZXing authors", "3.5.4"),
+    Library("zxing-cpp (reads the codes ML Kit misses)", "zxing-cpp authors", "3.2.1"),
     Library("Android DataTransport and Firebase components (used by ML Kit)", "Google", ""),
     Library("Guava, Dagger and annotation libraries", "Google", ""),
     Library("Kotlin standard library", "JetBrains", "2.4.21"),
