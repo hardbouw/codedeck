@@ -21,6 +21,9 @@ CodeDeck scans QR codes and barcodes with the camera or from a picture, and show
 - **Settings:** beep and vibrate on scan, default mode, combine repeats, language (system, English or Afrikaans).
 - **Privacy:** `CAMERA` and `VIBRATE` only (plus `WRITE_EXTERNAL_STORAGE` on Android 9 and older). `INTERNET` and `ACCESS_NETWORK_STATE` are removed in the manifest, Android backup is off, and there is no analytics.
 
+## Screenshots
+<img src="docs/readme-images/01-scanner.png" alt="Scanner with Single and Batch modes" width="270"> <img src="docs/readme-images/02-generate.png" alt="Making a QR code for a link" width="270">
+
 ## Project structure
 ```
 codedeck/
