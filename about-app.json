@@ -5,5 +5,5 @@
   "about": "Scans QR codes and barcodes with the camera or from a picture, shows exactly what a code holds before anything opens, keeps a history, scans in batches to a CSV file, and makes new codes. No internet permission, no ads.",
   "paid": false,
   "order": 100,
-  "url": ""
+  "url": "https://github.com/hardbouw/codedeck"
 }
