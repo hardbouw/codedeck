@@ -34,7 +34,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = codedeckVersionCode
-        versionName = "1.1"
+        versionName = "1.1.1"
         // Phones only: leaves the x86 copies of ML Kit and CameraX out of the APK.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }

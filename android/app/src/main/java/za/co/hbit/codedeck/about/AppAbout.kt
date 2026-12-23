@@ -18,6 +18,10 @@ val AppAbout = AboutApp(
     // Newest first. Add a Release at the top with every version bump.
     changelog = listOf(
         Release(
+            "1.1.1", "December 2026", "Hardus Bouwer",
+            listOf("A new About page, with links to my other free apps and their source code on GitHub"),
+        ),
+        Release(
             "1.1", "December 2026", "Reported by Hardus Bouwer",
             listOf(
                 "A second code reader takes over when the first finds nothing, so worn or badly printed codes, like the QR code on a Pick n Pay asap! parcel label, now scan",
