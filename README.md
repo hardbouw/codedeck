@@ -96,5 +96,8 @@ CodeDeck is a free app by Hardus Bouwer. If CodeDeck saved you some typing, a sm
   - Zooms in by itself when a code is too small or far away to read.
   - Choosing a picture uses both readers too.
 
+## Licence
+[MIT](LICENSE). The open-source libraries it uses keep their own licences, listed in the app's About section.
+
 ## Author
 Hardus Bouwer ([hardbouw](https://github.com/hardbouw)).
