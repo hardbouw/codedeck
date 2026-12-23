@@ -6,9 +6,7 @@ A QR and barcode scanner for Android with no internet permission and no ads.
 CodeDeck scans QR codes and barcodes with the camera or from a picture, and shows exactly what a code holds before anything opens. It keeps a history, scans in batches to a CSV file and makes new codes. It is a free app for anyone who scans codes on an Android phone. English and Afrikaans.
 
 ## Download
-- [CodeDeck-1.1.apk](https://github.com/hardbouw/codedeck/releases/download/v1.1/CodeDeck-1.1.apk) (13 MB), from the [latest release](https://github.com/hardbouw/codedeck/releases/latest). Android 8 or newer; sideload it (see Deployment notes).
-
-> This repository is private: the download links need access to the repo.
+- [CodeDeck-1.1.1.apk](https://github.com/hardbouw/codedeck/releases/download/v1.1.1/CodeDeck-1.1.1.apk) (13 MB), from the [latest release](https://github.com/hardbouw/codedeck/releases/latest). Android 8 or newer; sideload it (see Deployment notes).
 
 ## Features
 - **Scanning:** QR, EAN-13/8, UPC-A/E, Code 128/39/93, ITF, Codabar, Data Matrix, PDF417 and Aztec, with torch, tap to focus and pinch to zoom. White-on-black QR codes are read. A second reader (ZXing) takes over when ML Kit finds nothing.
@@ -90,9 +88,10 @@ CodeDeck is a free app by Hardus Bouwer. If CodeDeck saved you some typing, a sm
 - **Support my work:** a small gift keeps these apps free. Pay any amount with PayShap (ShapID `0723755590@fnb`), or e-mail for bank details.
 - **Get in touch:** [apps@hbit.co.za](mailto:apps@hbit.co.za) · [hbit.co.za](https://hbit.co.za). Questions, ideas or a bug? No sign-up, it goes straight to me.
 - **Built with Claude:** designed and directed by Hardus Bouwer; the code was written with Claude Code by Anthropic.
-- **More apps:** Free: Disk Scout, DroidDeck, PhotoMark, ReaderDeck, CodeDeck, ScanDeck, SpeedDeck, Image Preparer, WatchDesk. For businesses: ServiceDeck, Toolify, MailDeck.
+- **More apps:** Free: [Disk Scout](https://github.com/hardbouw/diskscout), [DroidDeck](https://github.com/hardbouw/droiddeck), [Photo Measure](https://github.com/hardbouw/photo-measure), [ImagePrinter](https://github.com/hardbouw/ImagePrinter), [PhotoMark](https://github.com/hardbouw/photomark), [ReaderDeck](https://github.com/hardbouw/readerdeck), [Sonoff Dashboard](https://github.com/hardbouw/sonoff-dashboard), [ScanDeck](https://github.com/hardbouw/scandeck), [CodeDeck](https://github.com/hardbouw/codedeck), [SpeedDeck](https://github.com/hardbouw/speeddeck), [Keyboard Cleaner](https://github.com/hardbouw/keyboard-cleaner), WatchDesk, YoutubeDeck. For businesses: ServiceDeck, Toolify, MailDeck.
 - **Need a custom app?** [E-mail me](mailto:apps@hbit.co.za?subject=I%20need%20a%20custom%20app).
-- **Changelog:** latest version 1.1 (December 2026).
+- **Changelog:** latest version 1.1.1 (December 2026).
+  - The About page links to my other free apps and their source code on GitHub.
   - A second code reader takes over when the first finds nothing, so worn or badly printed codes now scan.
   - Zooms in by itself when a code is too small or far away to read.
   - Choosing a picture uses both readers too.
